@@ -1,0 +1,132 @@
+/* Design tokens — all CSS variables live here */
+:root {
+  /* ── A版 主色（手帳溫暖系）────────────────── */
+  --primary:       #C4714E;
+  --primary-l:     #F6EAE1;
+  --grad:          linear-gradient(135deg, #D4845A 0%, #B86240 100%);
+
+  /* ── Palette aliases ─────────────────────── */
+  --orange:        #C4714E;
+  --orange-light:  #F6EAE1;
+  --orange-dark:   #A0522D;
+
+  /* ── Light mode (default) ────────────────── */
+  --bg:            #FAF7F2;
+  --surface:       #FFFFFF;
+  --surface-2:     #FFF9F5;
+  --surface-3:     #F6EAE1;
+  --text:          #2C1D13;
+  --text-2:        #8C6E5A;
+  --text-3:        #B09080;
+  --border:        #EDE3D7;
+  --border-2:      #D6C8B8;
+  --accent:        var(--primary);
+  --accent-light:  var(--primary-l);
+
+  /* ── Semantic colours ────────────────────── */
+  --success:       #6BAF7D;
+  --success-light: #E6F5EA;
+  --error:         #C46A6A;
+  --error-light:   #FAE6E6;
+  --warning:       #C49B4E;
+  --warning-light: #FEF0CA;
+  --info:          #6E9FC4;
+  --info-light:    #E3EEF7;
+
+  /* ── Semantic light backgrounds（A版 列表圖示用）── */
+  --ic-red:        #FAE6E6;
+  --ic-green:      #E6F5EA;
+  --ic-blue:       #E3EEF7;
+  --ic-orange:     #FEF0E7;
+  --ic-purple:     #F0E8FA;
+
+  /* ── Typography ──────────────────────────── */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+  --text-xs:   0.75rem;
+  --text-sm:   0.875rem;
+  --text-base: 1rem;
+  --text-lg:   1.125rem;
+  --text-xl:   1.25rem;
+  --text-2xl:  1.5rem;
+  --text-3xl:  1.875rem;
+  --fw-normal: 400;
+  --fw-medium: 500;
+  --fw-semi:   600;
+  --fw-bold:   700;
+
+  /* ── Spacing ─────────────────────────────── */
+  --space-1:  0.25rem;
+  --space-2:  0.5rem;
+  --space-3:  0.75rem;
+  --space-4:  1rem;
+  --space-5:  1.25rem;
+  --space-6:  1.5rem;
+  --space-8:  2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* ── Radii ───────────────────────────────── */
+  --radius-sm:   6px;
+  --radius:      10px;
+  --radius-lg:   16px;
+  --radius-card: 20px;   /* A版 卡片 */
+  --radius-chip: 24px;   /* A版 chips */
+  --radius-xl:   20px;
+  --radius-full: 9999px;
+
+  /* ── Shadows（帶暖色調）──────────────────── */
+  --shadow-sm: 0 1px 3px rgba(196,113,78,.08);
+  --shadow:    0 2px 8px rgba(196,113,78,.12);
+  --shadow-lg: 0 6px 20px rgba(196,113,78,.22);
+  --shadow-accent: 0 4px 14px rgba(196,113,78,.40);
+
+  /* ── Motion ──────────────────────────────── */
+  --dur-fast: 150ms;
+  --dur:      250ms;
+  --dur-slow: 350ms;
+  --ease:     cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ── Layout ──────────────────────────────── */
+  --nav-h:    56px;
+  --header-h: 52px;
+  --max-w:    640px;
+}
+
+/* ── Pie chart palette ───────────────────────── */
+:root {
+  --pie-food:      #C4714E;
+  --pie-medical:   #C46A6A;
+  --pie-grooming:  #9B72C4;
+  --pie-supplies:  #6E9FC4;
+  --pie-training:  #6BAF7D;
+  --pie-travel:    #C49B4E;
+  --pie-insurance: #8B72C4;
+  --pie-other:     #B09080;
+}
+
+/* Dark mode — 深黑灰色調 */
+[data-theme="dark"] {
+  --bg:           #0F0F0F;
+  --surface:      #1A1A1A;
+  --surface-2:    #242424;
+  --surface-3:    #2E2E2E;
+  --text:         #F0F0F0;
+  --text-2:       #A0A0A0;
+  --text-3:       #606060;
+  --border:       #2C2C2C;
+  --border-2:     #3A3A3A;
+  --accent:       #D4845A;
+  --accent-light: #2A1A0F;
+  --primary:      #D4845A;
+  --primary-l:    #2A1A0F;
+  --success-light: #0F1F14;
+  --error-light:   #1F0F0F;
+  --warning-light: #1F1A0F;
+  --info-light:    #0F1520;
+  --ic-red:        #1F1212;
+  --ic-green:      #121F15;
+  --ic-blue:       #121520;
+  --ic-orange:     #1F1610;
+  --ic-purple:     #161220;
+}

@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>寵物紀錄 App — A版 手帳溫暖系</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary:      #C4714E;
+  --primary-l:    #F6EAE1;
+  --grad:         linear-gradient(135deg, #D4845A 0%, #B86240 100%);
+  --bg:           #FAF7F2;
+  --surface:      #FFFFFF;
+  --surface-2:    #FFF9F5;
+  --text:         #2C1D13;
+  --text-sub:     #8C6E5A;
+  --border:       #EDE3D7;
+  --green:        #6BAF7D;
+  --green-l:      #E6F5EA;
+  --blue:         #6E9FC4;
+  --blue-l:       #E3EEF7;
+  --red:          #C46A6A;
+  --red-l:        #FAE6E6;
+  --orange-l:     #FEF0E7;
+  --purple-l:     #F0E8FA;
+  --r-card:       20px;
+  --r-chip:       24px;
+}
+
+body {
+  background: #E8E2DA;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  padding: 48px 52px 72px;
+  align-items: flex-start;
+}
+
+.page-header {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.page-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #4A2E1A;
+  letter-spacing: -0.4px;
+}
+.page-subtitle {
+  font-size: 13px;
+  color: #8C6E5A;
+  margin-top: 5px;
+  display: flex;
+  gap: 16px;
+}
+.spec-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+}
+.spec-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex-shrink: 0;
+}
+
+/* ── Phone wrap ── */
+.phone-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.phone-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #8C6E5A;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+/* ── Phone frame ── */
+.phone {
+  width: 320px;
+  height: 640px;
+  background: var(--bg);
+  border-radius: 44px;
+  box-shadow:
+    0 0 0 8px #1C1917,
+    0 0 0 10px #3D2B1A,
+    0 36px 72px rgba(0,0,0,0.48);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Status bar ── */
+.status-bar {
+  height: 24px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  flex-shrink: 0;
+}
+.s-time { font-size: 11px; font-weight: 700; color: var(--text); }
+.s-icons { font-size: 10px; color: var(--text); letter-spacing: 3px; }
+
+/* ── Header ── */
+.header {
+  background: var(--surface);
+  height: 52px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+}
+.header-title {
+  flex: 1;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  text-align: center;
+}
+.ibtn {
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  border-radius: 50%;
+  color: var(--text-sub);
+  flex-shrink: 0;
+}
+.back-row {
+  display: flex; align-items: center; gap: 2px;
+  font-size: 15px; font-weight: 600; color: var(--primary);
+  padding: 0 4px; width: 64px;
+}
+
+/* ── Content ── */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scrollbar-width: none;
+}
+.content::-webkit-scrollbar { display: none; }
+
+/* ── Greeting banner ── */
+.greeting {
+  background: var(--grad);
+  border-radius: var(--r-card);
+  padding: 16px 18px;
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(196,113,78,0.38);
+}
+.g-date { font-size: 11px; opacity: 0.8; margin-bottom: 4px; }
+.g-main { font-size: 17px; font-weight: 700; line-height: 1.4; }
+.g-alert {
+  margin-top: 10px;
+  background: rgba(255,255,255,0.18);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12px;
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* ── Section row ── */
+.sec-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.sec-title { font-size: 15px; font-weight: 700; color: var(--text); }
+.sec-link  { font-size: 12px; font-weight: 600; color: var(--primary); }
+
+/* ── Pet grid ── */
+.pet-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pet-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-card);
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.pet-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--orange-l);
+  border: 2px solid #F5D5BD;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  margin-bottom: 3px;
+}
+.pet-avatar.cat { background: var(--purple-l); border-color: #D4B8E8; }
+.pet-name  { font-size: 14px; font-weight: 700; color: var(--text); }
+.pet-breed { font-size: 11px; color: var(--text-sub); }
+.pet-wt    { font-size: 12px; font-weight: 600; color: var(--primary); }
+.pet-warn  { font-size: 10px; font-weight: 600; color: var(--red); }
+
+/* ── List card ── */
+.list-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+.list-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 14px;
+  border-bottom: 1px solid #F5F0EA;
+}
+.list-item:last-child { border-bottom: none; }
+.licon {
+  width: 36px; height: 36px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.ic-red    { background: var(--red-l); }
+.ic-green  { background: var(--green-l); }
+.ic-blue   { background: var(--blue-l); }
+.ic-orange { background: var(--orange-l); }
+.lbody { flex: 1; min-width: 0; }
+.lname { font-size: 13px; font-weight: 600; color: var(--text); }
+.lmeta { font-size: 11px; color: var(--text-sub); margin-top: 1px; }
+.lamount { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.larrow  { color: #D6CFC5; font-size: 14px; margin-left: 3px; }
+
+/* ── Bottom tab ── */
+.tab-bar {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  height: 56px;
+  display: flex; align-items: center;
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+.tab-item {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 10px; color: var(--text-sub);
+  cursor: pointer;
+}
+.tab-item.active { color: var(--primary); }
+.tab-item .ti { font-size: 20px; }
+.tab-fab { flex: 1; display: flex; align-items: center; justify-content: center; }
+.fab {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: var(--grad);
+  color: #fff; font-size: 24px; font-weight: 300;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgba(196,113,78,0.48);
+  line-height: 1;
+}
+.home-ind {
+  height: 8px; background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.hbar { width: 120px; height: 4px; border-radius: 2px; background: var(--text); opacity: 0.12; }
+
+/* ── Pet Hero ── */
+.pet-hero {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-card);
+  padding: 18px;
+  display: flex; align-items: center; gap: 14px;
+}
+.hero-avatar {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: var(--orange-l);
+  border: 3px solid #F5D5BD;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; flex-shrink: 0;
+}
+.hero-name { font-size: 21px; font-weight: 800; color: var(--text); }
+.hero-sub  { font-size: 12px; color: var(--text-sub); margin-top: 3px; }
+.hero-chips { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.chip {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--r-chip);
+  font-size: 11px; font-weight: 600;
+  white-space: nowrap;
+}
+.chip-p { background: var(--primary-l); color: var(--primary); }
+.chip-g { background: var(--green-l); color: #4A8C5C; }
+
+/* ── Action grid ── */
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.abtn {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 11px 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+}
+.abtn .ai { font-size: 21px; }
+.abtn .al { font-size: 11px; color: var(--text-sub); font-weight: 500; }
+
+/* ── Weight card ── */
+.weight-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-card);
+  padding: 14px;
+}
+.wt-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.wt-title { font-size: 12px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: .6px; }
+.wt-add   { font-size: 20px; color: var(--primary); }
+.bar-chart {
+  display: flex; align-items: flex-end; gap: 5px;
+  height: 58px;
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 6px 8px 4px;
+}
+.bcbar {
+  flex: 1; border-radius: 4px 4px 0 0;
+  background: #F0D0B8; min-height: 4px;
+}
+.bcbar.hi { background: var(--primary); }
+.wt-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 6px; margin-top: 10px;
+}
+.ws { background: var(--surface-2); border-radius: 10px; padding: 8px 4px; text-align: center; }
+.wv { font-size: 15px; font-weight: 800; color: var(--text); }
+.wl { font-size: 10px; color: var(--text-sub); margin-top: 2px; }
+
+/* ── Timeline ── */
+.timeline { display: flex; flex-direction: column; }
+.tl-item { display: flex; gap: 10px; padding-bottom: 14px; }
+.tl-item:last-child { padding-bottom: 0; }
+.tl-left { display: flex; flex-direction: column; align-items: center; width: 32px; flex-shrink: 0; }
+.tl-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--primary);
+  background: var(--surface);
+  flex-shrink: 0; margin-top: 3px;
+}
+.tl-line { width: 2px; flex: 1; background: var(--border); margin-top: 4px; }
+.tl-item:last-child .tl-line { display: none; }
+.tl-body {}
+.tl-n { font-size: 13px; font-weight: 600; color: var(--text); }
+.tl-m { font-size: 11px; color: var(--text-sub); margin-top: 1px; }
+.tl-a { font-size: 12px; font-weight: 700; color: var(--primary); margin-top: 3px; }
+
+/* ── Form ── */
+.flabel {
+  font-size: 11px; font-weight: 700;
+  color: var(--text-sub); text-transform: uppercase; letter-spacing: .6px;
+  margin-bottom: 7px;
+}
+.type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tbtn {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 13px 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.tbtn.sel { border-color: var(--primary); background: var(--primary-l); }
+.tbtn .tico { font-size: 24px; }
+.tbtn .tlbl { font-size: 13px; font-weight: 600; color: var(--text); }
+.chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.csel {
+  padding: 6px 14px;
+  border-radius: var(--r-chip);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-size: 13px; font-weight: 600; color: var(--text-sub);
+}
+.csel.sel { border-color: var(--primary); background: var(--primary-l); color: var(--primary); }
+.finput {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 13px 16px;
+  font-size: 15px; color: var(--text);
+  display: flex; align-items: center; gap: 8px;
+}
+.finput.lg { font-size: 22px; font-weight: 700; }
+.fpfx { font-size: 14px; color: var(--text-sub); }
+.save-btn {
+  background: var(--grad);
+  color: #fff; border-radius: 14px;
+  padding: 16px; font-size: 16px; font-weight: 700;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(196,113,78,0.4);
+  margin-top: 2px;
+}
+
+/* ── Filter chips ── */
+.filter-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.fchip {
+  padding: 6px 14px;
+  border-radius: var(--r-chip);
+  border: 1.5px solid var(--border);
+  font-size: 12px; font-weight: 600; color: var(--text-sub);
+  white-space: nowrap;
+}
+.fchip.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.date-div {
+  font-size: 11px; font-weight: 700; color: var(--text-sub);
+  padding: 2px 2px 6px; letter-spacing: .5px;
+}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="page-title">🅰 手帳溫暖系 — 視覺模擬稿</div>
+  <div class="page-subtitle">
+    <span class="spec-tag"><span class="spec-dot"></span>主色 #D4845A</span>
+    <span class="spec-tag"><span class="spec-dot" style="background:#FAF7F2;border:1px solid #C4714E"></span>背景 #FAF7F2</span>
+    <span class="spec-tag">圓角 20px · 字體 System UI</span>
+  </div>
+</div>
+
+<!-- ══════════════ 畫面 1: 首頁 ══════════════ -->
+<div class="phone-wrap">
+  <div class="phone-label">01 · 首頁</div>
+  <div class="phone">
+    <div class="status-bar"><span class="s-time">9:41</span><span class="s-icons">▲◉▓</span></div>
+    <div class="header">
+      <div class="ibtn">☰</div>
+      <div class="header-title">🐾 寵物紀錄</div>
+      <div class="ibtn">🔔</div>
+    </div>
+    <div class="content">
+      <div class="greeting">
+        <div class="g-date">2026年6月7日 · 星期日</div>
+        <div class="g-main">早安！毛孩們都好嗎？🌸</div>
+        <div class="g-alert">⚠ 咪咪的疫苗還有 <strong>8 天</strong>到期</div>
+      </div>
+
+      <div>
+        <div class="sec-row"><div class="sec-title">我的毛孩</div><div class="sec-link">管理 ›</div></div>
+        <div class="pet-grid">
+          <div class="pet-card">
+            <div class="pet-avatar">🐶</div>
+            <div class="pet-name">小黑</div>
+            <div class="pet-breed">柴犬 · 3y 2m</div>
+            <div class="pet-wt">⚖ 3.2 kg</div>
+          </div>
+          <div class="pet-card">
+            <div class="pet-avatar cat">🐱</div>
+            <div class="pet-name">咪咪</div>
+            <div class="pet-breed">英短 · 2y 5m</div>
+            <div class="pet-wt">⚖ 4.1 kg</div>
+            <div class="pet-warn">💉 疫苗快到期</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-row"><div class="sec-title">最近紀錄</div><div class="sec-link">全部 ›</div></div>
+        <div class="list-card">
+          <div class="list-item">
+            <div class="licon ic-red">🏥</div>
+            <div class="lbody"><div class="lname">定期健檢</div><div class="lmeta">6月3日 · 小黑</div></div>
+            <div class="lamount">$800</div><div class="larrow">›</div>
+          </div>
+          <div class="list-item">
+            <div class="licon ic-green">🍖</div>
+            <div class="lbody"><div class="lname">飼料補充</div><div class="lmeta">6月1日 · 咪咪</div></div>
+            <div class="lamount">$350</div><div class="larrow">›</div>
+          </div>
+          <div class="list-item">
+            <div class="licon ic-blue">⚖️</div>
+            <div class="lbody"><div class="lname">體重量測</div><div class="lmeta">5月28日 · 小黑</div></div>
+            <div class="lamount">3.2 kg</div><div class="larrow">›</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <div class="tab-item active"><span class="ti">🏠</span>首頁</div>
+      <div class="tab-item"><span class="ti">🐾</span>毛孩</div>
+      <div class="tab-fab"><div class="fab">＋</div></div>
+      <div class="tab-item"><span class="ti">📋</span>紀錄</div>
+      <div class="tab-item"><span class="ti">👤</span>設定</div>
+    </div>
+    <div class="home-ind"><div class="hbar"></div></div>
+  </div>
+</div>
+
+<!-- ══════════════ 畫面 2: 寵物詳情 ══════════════ -->
+<div class="phone-wrap">
+  <div class="phone-label">02 · 寵物詳情</div>
+  <div class="phone">
+    <div class="status-bar"><span class="s-time">9:42</span><span class="s-icons">▲◉▓</span></div>
+    <div class="header">
+      <div class="back-row">‹ 返回</div>
+      <div class="header-title">小黑</div>
+      <div class="ibtn">✏</div>
+    </div>
+    <div class="content">
+      <div class="pet-hero">
+        <div class="hero-avatar">🐶</div>
+        <div>
+          <div class="hero-name">小黑</div>
+          <div class="hero-sub">柴犬 · ♂ 公 · 3 歲 2 個月</div>
+          <div class="hero-chips">
+            <span class="chip chip-g">● 健康良好</span>
+            <span class="chip chip-p">🐶 狗狗</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-grid">
+        <div class="abtn"><span class="ai">💰</span><span class="al">費用</span></div>
+        <div class="abtn"><span class="ai">⚖️</span><span class="al">體重</span></div>
+        <div class="abtn"><span class="ai">🏥</span><span class="al">就醫</span></div>
+        <div class="abtn"><span class="ai">📷</span><span class="al">相簿</span></div>
+      </div>
+
+      <div class="weight-card">
+        <div class="wt-head"><div class="wt-title">近期體重</div><div class="wt-add">＋</div></div>
+        <div class="bar-chart">
+          <div class="bcbar" style="height:50%"></div>
+          <div class="bcbar" style="height:58%"></div>
+          <div class="bcbar" style="height:52%"></div>
+          <div class="bcbar" style="height:64%"></div>
+          <div class="bcbar" style="height:60%"></div>
+          <div class="bcbar hi" style="height:68%"></div>
+        </div>
+        <div class="wt-stats">
+          <div class="ws"><div class="wv">3.2<small style="font-size:9px;font-weight:500"> kg</small></div><div class="wl">最新體重</div></div>
+          <div class="ws"><div class="wv" style="color:var(--green)">▼ 0.1</div><div class="wl">上次變化</div></div>
+          <div class="ws"><div class="wv">6</div><div class="wl">筆紀錄</div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-row"><div class="sec-title">紀錄時間軸</div><div class="sec-link">全部 ›</div></div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-left"><div class="tl-dot"></div><div class="tl-line"></div></div>
+            <div class="tl-body"><div class="tl-n">🏥 定期健檢</div><div class="tl-m">2026/06/03</div><div class="tl-a">NT$ 800</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-left"><div class="tl-dot"></div><div class="tl-line"></div></div>
+            <div class="tl-body"><div class="tl-n">⚖️ 體重量測</div><div class="tl-m">2026/05/28</div><div class="tl-a">3.2 kg</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-left"><div class="tl-dot"></div><div class="tl-line"></div></div>
+            <div class="tl-body"><div class="tl-n">💉 狂犬病疫苗</div><div class="tl-m">2026/05/20</div><div class="tl-a">NT$ 450</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <div class="tab-item"><span class="ti">🏠</span>首頁</div>
+      <div class="tab-item active"><span class="ti">🐾</span>毛孩</div>
+      <div class="tab-fab"><div class="fab">＋</div></div>
+      <div class="tab-item"><span class="ti">📋</span>紀錄</div>
+      <div class="tab-item"><span class="ti">👤</span>設定</div>
+    </div>
+    <div class="home-ind"><div class="hbar"></div></div>
+  </div>
+</div>
+
+<!-- ══════════════ 畫面 3: 新增紀錄 ══════════════ -->
+<div class="phone-wrap">
+  <div class="phone-label">03 · 新增紀錄</div>
+  <div class="phone">
+    <div class="status-bar"><span class="s-time">9:43</span><span class="s-icons">▲◉▓</span></div>
+    <div class="header">
+      <div class="ibtn" style="font-size:20px">✕</div>
+      <div class="header-title">新增紀錄</div>
+      <div style="width:44px"></div>
+    </div>
+    <div class="content">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div>
+          <div class="flabel">紀錄類型</div>
+          <div class="type-grid">
+            <div class="tbtn sel"><span class="tico">💰</span><span class="tlbl">費用</span></div>
+            <div class="tbtn"><span class="tico">⚖️</span><span class="tlbl">體重</span></div>
+            <div class="tbtn"><span class="tico">🏥</span><span class="tlbl">就醫</span></div>
+            <div class="tbtn"><span class="tico">💉</span><span class="tlbl">疫苗</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="flabel">選擇毛孩</div>
+          <div class="chip-row">
+            <div class="csel sel">🐶 小黑</div>
+            <div class="csel">🐱 咪咪</div>
+          </div>
+        </div>
+        <div>
+          <div class="flabel">金額</div>
+          <div class="finput lg"><span class="fpfx">NT$</span><span style="flex:1;color:var(--text)">800</span><span style="color:var(--primary);font-weight:300">|</span></div>
+        </div>
+        <div>
+          <div class="flabel">日期</div>
+          <div class="finput"><span>📅</span><span style="flex:1">2026 / 06 / 07</span><span style="color:var(--text-sub)">▾</span></div>
+        </div>
+        <div>
+          <div class="flabel">備註 <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px">(選填)</span></div>
+          <div class="finput" style="height:60px;align-items:flex-start;padding-top:12px"><span style="color:var(--text-sub);font-size:13px">例如：例行健檢，一切正常 ✓</span></div>
+        </div>
+        <div class="save-btn">✓ 儲存紀錄</div>
+      </div>
+    </div>
+    <div class="home-ind"><div class="hbar"></div></div>
+  </div>
+</div>
+
+<!-- ══════════════ 畫面 4: 時間軸 ══════════════ -->
+<div class="phone-wrap">
+  <div class="phone-label">04 · 時間軸</div>
+  <div class="phone">
+    <div class="status-bar"><span class="s-time">9:44</span><span class="s-icons">▲◉▓</span></div>
+    <div class="header">
+      <div class="back-row">‹ 返回</div>
+      <div class="header-title">全部紀錄</div>
+      <div class="ibtn">⊞</div>
+    </div>
+    <div class="content">
+      <div class="filter-row">
+        <div class="fchip on">全部</div>
+        <div class="fchip">💰 費用</div>
+        <div class="fchip">⚖ 體重</div>
+        <div class="fchip">🏥 就醫</div>
+        <div class="fchip">💉 疫苗</div>
+      </div>
+
+      <div class="date-div">2026 年 6 月</div>
+      <div class="list-card">
+        <div class="list-item">
+          <div class="licon ic-red">🏥</div>
+          <div class="lbody"><div class="lname">定期健檢</div><div class="lmeta">6月3日 · 小黑</div></div>
+          <div class="lamount">$800</div><div class="larrow">›</div>
+        </div>
+        <div class="list-item">
+          <div class="licon ic-green">🍖</div>
+          <div class="lbody"><div class="lname">飼料補充</div><div class="lmeta">6月1日 · 咪咪</div></div>
+          <div class="lamount">$350</div><div class="larrow">›</div>
+        </div>
+      </div>
+
+      <div class="date-div">2026 年 5 月</div>
+      <div class="list-card">
+        <div class="list-item">
+          <div class="licon ic-blue">⚖️</div>
+          <div class="lbody"><div class="lname">體重量測</div><div class="lmeta">5月28日 · 小黑</div></div>
+          <div class="lamount">3.2 kg</div><div class="larrow">›</div>
+        </div>
+        <div class="list-item">
+          <div class="licon ic-red">💉</div>
+          <div class="lbody"><div class="lname">狂犬病疫苗</div><div class="lmeta">5月20日 · 小黑</div></div>
+          <div class="lamount">$450</div><div class="larrow">›</div>
+        </div>
+        <div class="list-item">
+          <div class="licon ic-orange">🧸</div>
+          <div class="lbody"><div class="lname">玩具購買</div><div class="lmeta">5月15日 · 咪咪</div></div>
+          <div class="lamount">$180</div><div class="larrow">›</div>
+        </div>
+      </div>
+
+      <div class="date-div">2026 年 4 月</div>
+      <div class="list-card">
+        <div class="list-item">
+          <div class="licon ic-red">🏥</div>
+          <div class="lbody"><div class="lname">發燒就醫</div><div class="lmeta">4月30日 · 咪咪</div></div>
+          <div class="lamount">$1,200</div><div class="larrow">›</div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <div class="tab-item"><span class="ti">🏠</span>首頁</div>
+      <div class="tab-item"><span class="ti">🐾</span>毛孩</div>
+      <div class="tab-fab"><div class="fab">＋</div></div>
+      <div class="tab-item active"><span class="ti">📋</span>紀錄</div>
+      <div class="tab-item"><span class="ti">👤</span>設定</div>
+    </div>
+    <div class="home-ind"><div class="hbar"></div></div>
+  </div>
+</div>
+
+</body>
+</html>

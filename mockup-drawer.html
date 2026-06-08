@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>寵物紀錄 App — 抽屜導覽改版模擬圖</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #F0EDE8;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    gap: 40px;
+    padding: 48px 56px;
+    align-items: flex-start;
+    min-height: 100vh;
+  }
+
+  /* ── Phone Frame ──────────────────────────────── */
+  .phone-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .phone-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #78716C;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .phone {
+    width: 320px;
+    height: 620px;
+    background: #fff;
+    border-radius: 40px;
+    box-shadow: 0 0 0 8px #1C1917, 0 0 0 10px #3C1A06, 0 24px 48px rgba(0,0,0,0.35);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ──────────────────────────────────── */
+  .header {
+    background: #fff;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    border-bottom: 1px solid #E7E5E4;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+  .header-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1C1917;
+    flex: 1;
+  }
+  .icon-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    background: transparent;
+    color: #57534E;
+  }
+  .icon-btn:hover { background: #FEF3E2; }
+
+  /* ── Content ─────────────────────────────────── */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    background: #FFFBF5;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ── Summary Banner ──────────────────────────── */
+  .summary-banner {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 20px;
+  }
+  .banner-label { font-size: 11px; opacity: 0.85; margin-bottom: 4px; }
+  .banner-value { font-size: 26px; font-weight: 700; }
+  .banner-sub { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+
+  /* ── Section Title ───────────────────────────── */
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1C1917;
+    margin-bottom: -8px;
+  }
+
+  /* ── Pet Cards Grid ──────────────────────────── */
+  .pet-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .pet-card {
+    background: #fff;
+    border: 1px solid #E7E5E4;
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  .pet-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: #FFEDD5;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+  .pet-name { font-size: 14px; font-weight: 700; color: #1C1917; }
+  .pet-stat { font-size: 11px; color: #78716C; }
+  .pet-stat span { color: #F97316; font-weight: 600; }
+
+  /* ── List ────────────────────────────────────── */
+  .list {
+    background: #fff;
+    border: 1px solid #E7E5E4;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  .list-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    border-bottom: 1px solid #F5F5F4;
+    font-size: 13px;
+    color: #1C1917;
+  }
+  .list-item:last-child { border-bottom: none; }
+  .list-icon {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+  .icon-medical { background: #FEE2E2; }
+  .icon-food    { background: #DCFCE7; }
+  .icon-toy     { background: #DBEAFE; }
+  .list-body { flex: 1; min-width: 0; }
+  .list-name { font-size: 13px; font-weight: 600; color: #1C1917; }
+  .list-date { font-size: 11px; color: #A8A29E; margin-top: 1px; }
+  .list-amount { font-size: 13px; font-weight: 700; color: #1C1917; }
+  /* ← 改善：加入箭頭提示 */
+  .list-arrow {
+    color: #D6D3D1;
+    font-size: 16px;
+    font-weight: 300;
+    margin-left: 4px;
+  }
+
+  /* ════════════════════════════════════════════
+     畫面 2：抽屜展開
+  ════════════════════════════════════════════ */
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 20;
+  }
+  .drawer {
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    width: 232px;
+    background: #fff;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 4px 0 20px rgba(0,0,0,.18);
+  }
+  .drawer-header {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+    padding: 28px 20px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .drawer-logo { font-size: 26px; }
+  .drawer-title { font-size: 17px; font-weight: 800; color: #fff; }
+
+  .drawer-nav {
+    flex: 1;
+    padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 20px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #57534E;
+    cursor: pointer;
+    border-radius: 0;
+    transition: background 0.15s;
+  }
+  .nav-item.active {
+    background: #FFEDD5;
+    color: #F97316;
+    font-weight: 700;
+  }
+  .nav-item:hover { background: #FEF3E2; }
+  .nav-icon { font-size: 20px; width: 28px; text-align: center; }
+  .nav-divider { height: 1px; background: #F5F5F4; margin: 8px 20px; }
+
+  .drawer-footer {
+    padding: 16px 20px;
+    border-top: 1px solid #F0EDE8;
+  }
+  .theme-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: #57534E;
+    font-weight: 500;
+  }
+  .toggle {
+    width: 40px; height: 22px;
+    background: #E7E5E4;
+    border-radius: 11px;
+    position: relative;
+    margin-left: auto;
+  }
+  .toggle-dot {
+    width: 18px; height: 18px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 2px; left: 2px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  }
+
+  /* ════════════════════════════════════════════
+     畫面 3：照片全螢幕
+  ════════════════════════════════════════════ */
+  .photo-viewer {
+    position: absolute;
+    inset: 0;
+    background: #0A0A0A;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+  }
+  .viewer-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 16px 0;
+  }
+  .viewer-close {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-size: 18px;
+  }
+  .viewer-counter {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 600;
+  }
+  .viewer-share {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-size: 16px;
+  }
+  .viewer-img-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .viewer-img {
+    width: 240px;
+    height: 300px;
+    background: #1C1C1C;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+    color: rgba(255,255,255,0.3);
+    font-size: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .viewer-img::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 20px,
+      rgba(255,255,255,0.02) 20px,
+      rgba(255,255,255,0.02) 40px
+    );
+  }
+  .doc-icon { font-size: 48px; opacity: 0.4; }
+  .doc-text { font-size: 11px; color: rgba(255,255,255,0.5); text-align: center; line-height: 1.5; }
+  .pinch-hint {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.6);
+  }
+  .viewer-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 16px;
+  }
+  .nav-arrow {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.8);
+    font-size: 20px;
+  }
+  .nav-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+  }
+  .dot.active {
+    background: #F97316;
+    width: 18px;
+    border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════ 畫面 1：主畫面 ════════════ -->
+<div class="phone-wrap">
+  <div class="phone-label">畫面 1 — 主畫面</div>
+  <div class="phone">
+    <div class="header">
+      <div class="icon-btn">☰</div>
+      <div class="header-title">🐾 寵物紀錄</div>
+      <div class="icon-btn">🌙</div>
+    </div>
+    <div class="content">
+      <div class="summary-banner">
+        <div class="banner-label">本月總支出</div>
+        <div class="banner-value">NT$ 3,250</div>
+        <div class="banner-sub">2026 年 6 月</div>
+      </div>
+
+      <div class="section-title">我的毛孩</div>
+      <div class="pet-grid">
+        <div class="pet-card">
+          <div class="pet-avatar">🐶</div>
+          <div class="pet-name">小黑</div>
+          <div class="pet-stat">體重 <span>3.2 kg</span></div>
+          <div class="pet-stat">本月 <span>NT$1,200</span></div>
+        </div>
+        <div class="pet-card">
+          <div class="pet-avatar">🐱</div>
+          <div class="pet-name">咪咪</div>
+          <div class="pet-stat">體重 <span>4.1 kg</span></div>
+          <div class="pet-stat">本月 <span>NT$2,050</span></div>
+        </div>
+      </div>
+
+      <div class="section-title">最近費用</div>
+      <div class="list">
+        <div class="list-item">
+          <div class="list-icon icon-medical">🏥</div>
+          <div class="list-body">
+            <div class="list-name">定期健檢</div>
+            <div class="list-date">6 月 3 日 · 小黑</div>
+          </div>
+          <div class="list-amount">NT$800</div>
+          <div class="list-arrow">›</div>
+        </div>
+        <div class="list-item">
+          <div class="list-icon icon-food">🍖</div>
+          <div class="list-body">
+            <div class="list-name">飼料補充</div>
+            <div class="list-date">6 月 1 日 · 咪咪</div>
+          </div>
+          <div class="list-amount">NT$350</div>
+          <div class="list-arrow">›</div>
+        </div>
+        <div class="list-item">
+          <div class="list-icon icon-toy">🧸</div>
+          <div class="list-body">
+            <div class="list-name">玩具</div>
+            <div class="list-date">5 月 28 日 · 小黑</div>
+          </div>
+          <div class="list-amount">NT$180</div>
+          <div class="list-arrow">›</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ 畫面 2：抽屜展開 ════════════ -->
+<div class="phone-wrap">
+  <div class="phone-label">畫面 2 — 抽屜展開</div>
+  <div class="phone">
+    <div class="header" style="z-index:1;">
+      <div class="icon-btn">☰</div>
+      <div class="header-title">🐾 寵物紀錄</div>
+      <div class="icon-btn">🌙</div>
+    </div>
+    <!-- 背景 dimmed -->
+    <div class="backdrop"></div>
+    <!-- 抽屜 -->
+    <div class="drawer">
+      <div class="drawer-header">
+        <div class="drawer-logo">🐾</div>
+        <div class="drawer-title">寵物紀錄</div>
+      </div>
+      <div class="drawer-nav">
+        <div class="nav-item active">
+          <span class="nav-icon">🏠</span> 首頁
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">🐾</span> 寵物管理
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">💰</span> 費用紀錄
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">⚖️</span> 體重紀錄
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">🏥</span> 就醫紀錄
+        </div>
+        <div class="nav-divider"></div>
+        <div class="nav-item">
+          <span class="nav-icon">🍖</span> 飼料計算器
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <div class="theme-row">
+          <span>🌙</span> 深色模式
+          <div class="toggle">
+            <div class="toggle-dot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ 畫面 3：就醫照片放大 ════════════ -->
+<div class="phone-wrap">
+  <div class="phone-label">畫面 3 — 照片全螢幕</div>
+  <div class="phone">
+    <div class="photo-viewer">
+      <div class="viewer-topbar">
+        <div class="viewer-close">✕</div>
+        <div class="viewer-counter">1 / 3</div>
+        <div class="viewer-share">⬆</div>
+      </div>
+      <div class="viewer-img-area">
+        <div class="viewer-img">
+          <div class="doc-icon">📋</div>
+          <div class="doc-text">診斷書 / 收據<br>照片</div>
+          <div class="pinch-hint">⊕ 雙指縮放</div>
+        </div>
+      </div>
+      <div class="viewer-nav">
+        <div class="nav-arrow">‹</div>
+        <div class="nav-dots">
+          <div class="dot active"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+        <div class="nav-arrow">›</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

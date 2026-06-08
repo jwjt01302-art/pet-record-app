@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>寵物紀錄 App — B版 深色科技系</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary:     #34D399;
+  --primary-dim: #10B981;
+  --primary-bg:  #0D2E22;
+  --bg:          #0F1117;
+  --surface:     #1A1D27;
+  --surface-hi:  #22263A;
+  --surface-3:   #2A2F45;
+  --text:        #F1F5F9;
+  --text-sub:    #94A3B8;
+  --border:      #2D3148;
+  --danger:      #F87171;
+  --danger-bg:   #2D1A1A;
+  --info:        #60A5FA;
+  --info-bg:     #1A2540;
+  --warn:        #FBBF24;
+  --warn-bg:     #2D2510;
+  --green-bg:    #0D2E22;
+  --r-card:      12px;
+  --r-chip:      6px;
+}
+
+body {
+  background: #070A10;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  padding: 48px 52px 72px;
+  align-items: flex-start;
+}
+
+.page-header { width: 100%; margin-bottom: 8px; }
+.page-title { font-size: 22px; font-weight: 800; color: #F1F5F9; letter-spacing: -0.4px; }
+.page-subtitle { font-size: 13px; color: #64748B; margin-top: 5px; display: flex; gap: 14px; flex-wrap: wrap; }
+.spec-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: #1A1D27; border: 1px solid #2D3148;
+  border-radius: 20px; padding: 3px 10px;
+  font-size: 11px; font-weight: 600; color: var(--primary);
+}
+.spec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+
+/* ── Phone wrap ── */
+.phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.phone-label { font-size: 11px; font-weight: 700; color: #475569; letter-spacing: 1.2px; text-transform: uppercase; }
+
+/* ── Phone frame ── */
+.phone {
+  width: 320px; height: 640px;
+  background: var(--bg);
+  border-radius: 44px;
+  box-shadow:
+    0 0 0 8px #0A0C12,
+    0 0 0 10px #1A1D2A,
+    0 36px 72px rgba(0,0,0,0.72);
+  overflow: hidden;
+  position: relative;
+  display: flex; flex-direction: column;
+}
+
+/* ── Status bar ── */
+.status-bar {
+  height: 24px; background: var(--bg);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; flex-shrink: 0;
+}
+.s-time { font-size: 11px; font-weight: 700; color: var(--text); }
+.s-icons { font-size: 10px; color: var(--text-sub); letter-spacing: 3px; }
+
+/* ── Header ── */
+.header {
+  background: var(--bg); height: 52px;
+  display: flex; align-items: center;
+  padding: 0 16px; flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+}
+.header-title { flex: 1; font-size: 17px; font-weight: 700; color: var(--text); }
+.header-title.center { text-align: center; }
+.ibtn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 17px; color: var(--text-sub); flex-shrink: 0; }
+.back-row { display: flex; align-items: center; gap: 2px; font-size: 15px; font-weight: 600; color: var(--primary); width: 56px; }
+
+/* ── Content ── */
+.content { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; }
+.content::-webkit-scrollbar { display: none; }
+
+/* ── Budget card ── */
+.budget-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-card); padding: 16px;
+}
+.bc-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+.bc-label { font-size: 11px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: .6px; }
+.bc-pct { font-size: 12px; font-weight: 700; color: var(--primary); background: var(--primary-bg); padding: 2px 8px; border-radius: 4px; }
+.bc-amount { font-size: 28px; font-weight: 800; color: var(--text); letter-spacing: -1px; margin-bottom: 2px; }
+.bc-sub { font-size: 11px; color: var(--text-sub); }
+.progress-bar { background: var(--surface-hi); border-radius: 4px; height: 6px; margin-top: 12px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--primary), var(--primary-dim)); }
+
+/* ── Section header ── */
+.sec-row { display: flex; align-items: center; justify-content: space-between; }
+.sec-title { font-size: 11px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: .7px; }
+.sec-link  { font-size: 11px; font-weight: 600; color: var(--primary); }
+
+/* ── Pet cards ── */
+.pet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pet-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-card); padding: 12px 10px;
+  border-left: 3px solid var(--primary);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.pet-card.warn { border-left-color: var(--warn); }
+.pet-emoji { font-size: 22px; margin-bottom: 4px; }
+.pet-name  { font-size: 14px; font-weight: 700; color: var(--text); }
+.pet-breed { font-size: 11px; color: var(--text-sub); }
+.pet-status { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; margin-top: 4px; }
+.dot-ok   { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+.dot-warn { width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
+.pet-ok   { color: var(--primary); }
+.pet-alert-text { color: var(--warn); }
+
+/* ── List ── */
+.list-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; }
+.list-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.list-item:last-child { border-bottom: none; }
+.licon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+.ic-red    { background: var(--danger-bg); }
+.ic-green  { background: var(--green-bg); }
+.ic-info   { background: var(--info-bg); }
+.ic-warn   { background: var(--warn-bg); }
+.lbody { flex: 1; min-width: 0; }
+.lname { font-size: 13px; font-weight: 600; color: var(--text); }
+.lmeta { font-size: 11px; color: var(--text-sub); margin-top: 1px; }
+.lamount { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.type-badge {
+  font-size: 10px; font-weight: 700; padding: 2px 7px;
+  border-radius: var(--r-chip); white-space: nowrap;
+}
+.badge-red  { background: var(--danger-bg); color: var(--danger); }
+.badge-g    { background: var(--green-bg); color: var(--primary); }
+.badge-info { background: var(--info-bg); color: var(--info); }
+.badge-warn { background: var(--warn-bg); color: var(--warn); }
+
+/* ── Bottom tab ── */
+.tab-bar {
+  background: var(--surface); border-top: 1px solid var(--border);
+  height: 54px; display: flex; align-items: center;
+  padding: 0 8px; flex-shrink: 0;
+}
+.tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; color: var(--text-sub); }
+.tab-item.active { color: var(--primary); }
+.tab-item .ti { font-size: 18px; }
+.home-ind { height: 8px; background: var(--surface); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.hbar { width: 120px; height: 4px; border-radius: 2px; background: var(--text); opacity: 0.15; }
+
+/* ── Pet hero (detail) ── */
+.pet-hero {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-card); padding: 14px;
+  border-left: 4px solid var(--primary);
+  display: flex; align-items: center; gap: 12px;
+}
+.hero-emoji { font-size: 40px; }
+.hero-name { font-size: 20px; font-weight: 800; color: var(--text); }
+.hero-sub  { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+.hero-chips { display: flex; gap: 6px; margin-top: 8px; }
+.chip {
+  display: inline-flex; align-items: center; padding: 2px 8px;
+  border-radius: var(--r-chip); font-size: 11px; font-weight: 700;
+}
+.chip-g { background: var(--green-bg); color: var(--primary); }
+.chip-d { background: var(--surface-hi); color: var(--text-sub); }
+
+/* ── Stats row ── */
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 12px 8px; text-align: center; }
+.stat-val { font-size: 17px; font-weight: 800; color: var(--text); }
+.stat-lbl { font-size: 10px; color: var(--text-sub); margin-top: 3px; text-transform: uppercase; letter-spacing: .4px; }
+
+/* ── SVG Chart ── */
+.chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 14px; }
+.chart-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.chart-title { font-size: 11px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: .6px; }
+.chart-range { font-size: 11px; color: var(--primary); font-weight: 600; }
+.chart-svg-wrap { background: var(--surface-hi); border-radius: 8px; padding: 8px; }
+.chart-labels { display: flex; justify-content: space-between; margin-top: 6px; }
+.chart-lbl { font-size: 10px; color: var(--text-sub); }
+.chart-latest { display: flex; align-items: baseline; gap: 4px; margin-top: 10px; }
+.chart-latest-val { font-size: 20px; font-weight: 800; color: var(--text); }
+.chart-latest-unit { font-size: 12px; color: var(--text-sub); }
+.chart-latest-diff { font-size: 12px; font-weight: 600; color: var(--primary); margin-left: 4px; }
+
+/* ── Timeline ── */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.tl-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.tl-item:first-child { border-radius: var(--r-card) var(--r-card) 0 0; }
+.tl-item:last-child  { border-bottom: none; border-radius: 0 0 var(--r-card) var(--r-card); }
+.tl-n { font-size: 13px; font-weight: 600; color: var(--text); flex: 1; }
+.tl-m { font-size: 11px; color: var(--text-sub); }
+.tl-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.tl-a { font-size: 12px; font-weight: 700; color: var(--text); }
+
+/* ── Form ── */
+.flabel { font-size: 11px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 7px; }
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.hchip {
+  padding: 7px 14px; border-radius: var(--r-chip);
+  border: 1px solid var(--border);
+  background: var(--surface); font-size: 13px; font-weight: 600; color: var(--text-sub);
+}
+.hchip.sel { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); }
+.finput {
+  background: var(--surface-hi); border: 1px solid var(--border);
+  border-radius: 10px; padding: 13px 14px;
+  font-size: 15px; color: var(--text);
+  display: flex; align-items: center; gap: 8px;
+}
+.finput.lg { font-size: 22px; font-weight: 700; }
+.fpfx { font-size: 14px; color: var(--text-sub); }
+.save-btn {
+  background: var(--primary); color: #0F1117;
+  border-radius: 10px; padding: 15px; font-size: 15px; font-weight: 800;
+  text-align: center; letter-spacing: .5px; text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* ── Monthly report ── */
+.month-header {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.month-nav { display: flex; align-items: center; gap: 8px; }
+.month-arr { font-size: 18px; color: var(--text-sub); padding: 4px; }
+.month-curr { font-size: 15px; font-weight: 700; color: var(--text); }
+.report-total { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 16px; }
+.rt-label { font-size: 11px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 4px; }
+.rt-amount { font-size: 30px; font-weight: 800; color: var(--text); letter-spacing: -1px; }
+.rt-meta { font-size: 12px; color: var(--text-sub); margin-top: 3px; }
+.rt-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.rt-stat { background: var(--surface-hi); border-radius: 8px; padding: 10px 6px; text-align: center; }
+.rt-sv { font-size: 15px; font-weight: 800; color: var(--text); }
+.rt-sl { font-size: 10px; color: var(--text-sub); margin-top: 2px; text-transform: uppercase; letter-spacing: .3px; }
+
+/* ── Category bars ── */
+.cat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 14px; }
+.cat-item { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.cat-item:last-child { margin-bottom: 0; }
+.cat-row { display: flex; align-items: center; justify-content: space-between; }
+.cat-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.cat-amount { font-size: 12px; font-weight: 700; color: var(--text-sub); }
+.cat-bar-bg { background: var(--surface-hi); border-radius: 3px; height: 6px; overflow: hidden; }
+.cat-bar-fill { height: 100%; border-radius: 3px; }
+.fill-red  { background: var(--danger); }
+.fill-blue { background: var(--info); }
+.fill-green { background: var(--primary); }
+.fill-warn { background: var(--warn); }
+
+/* ── Pet comparison ── */
+.compare-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 14px; }
+.cmp-item { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.cmp-item:last-child { margin-bottom: 0; }
+.cmp-emoji { font-size: 20px; width: 28px; text-align: center; flex-shrink: 0; }
+.cmp-name { font-size: 13px; font-weight: 600; color: var(--text); width: 40px; flex-shrink: 0; }
+.cmp-bar-bg { flex: 1; background: var(--surface-hi); border-radius: 3px; height: 8px; overflow: hidden; }
+.cmp-bar-fill { height: 100%; border-radius: 3px; background: var(--primary); }
+.cmp-amount { font-size: 12px; font-weight: 700; color: var(--text); white-space: nowrap; width: 48px; text-align: right; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="page-title">🅱 深色科技系 — 視覺模擬稿</div>
+  <div class="page-subtitle">
+    <span class="spec-tag"><span class="spec-dot"></span>主色 #34D399</span>
+    <span class="spec-tag"><span class="spec-dot" style="background:#0F1117;border:1px solid #34D399"></span>背景 #0F1117</span>
+    <span class="spec-tag">圓角 12px · 資料儀表板風格</span>
+  </div>
+</div>
+
+<!-- ══════════════ 畫面 1: Dashboard ══════════════ -->
+<div class="phone-wrap">
+  <div class="phone-label">01 · Dashboard</div>
+  <div class="phone">
+    <div class="status-bar"><span class="s-time">9:41</span><span class="s-icons">▲◉▓</span></div>
+    <div class="header">
+      <div class="header-title">寵物紀錄</div>
+      <div class="ibtn">⚙</div>
+      <div class="ibtn" style="color:var(--primary);font-size:20px">＋</div>
+    </div>
+    <div class="content">
+      <!-- Budget card -->
+      <div class="budget-card">
+        <div class="bc-top">
+          <div>
+            <div class="bc-label">本月總支出</div>
+            <div class="bc-amount">NT$3,250</div>
+            <div class="bc-sub">2026 年 6 月 · 已記錄 6 筆</div>
+          </div>
+          <div class="bc-pct">65%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px">
+          <span style="font-size:11px;color:var(--text-sub)">NT$0</span>
+          <span style="font-size:11px;color:var(--text-sub)">預算 NT$5,000</span>
+        </div>
+      </div>
+
+      <!-- Pets -->
+      <div>
+        <div class="sec-row" style="margin-bottom:8px"><div class="sec-title">PETS</div><div class="sec-link">管理 ›</div></div>
+        <div class="pet-grid">
+          <div class="pet-card">
+            <div class="pet-emoji">🐶</div>
+            <div class="pet-name">小黑</div>
+            <div class="pet-breed">柴犬 · 3y 2m</div>
+            <div class="pet-status"><span class="dot-ok"></span><span class="pet-ok">正常</span></div>
+          </div>
+          <div class="pet-card warn">
+            <div class="pet-emoji">🐱</div>
+            <div class="pet-name">咪咪</div>
+            <div class="pet-breed">英短 · 2y 5m</div>
+            <div class="pet-status"><span class="dot-warn"></span><span class="pet-alert-text">疫苗到期</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Records -->
+      <div>
+        <div class="sec-row" style="margin-bottom:8px"><div class="sec-title">RECENT RECORDS</div><div class="sec-link">全部 ›</div></div>
+        <div class="list-card">
+          <div class="list-item">
+            <div class="licon ic-red">🏥</div>
+            <div class="lbody"><div class="lname">定期健檢</div><div class="lmeta">6月3日 · 小黑</div></div>
+            <div><div class="lamount">$800</div></div>
+          </div>
+          <div class="list-item">
+            <div class="licon ic-green">🍖</div>
+            <div class="lbody"><div class="lname">飼料補充</div><div class="lmeta">6月1日 · 咪咪</div></div>
+            <div><div class="lamount">$350</div></div>
+          </div>
+          <div class="list-item">
+            <div class="licon ic-info">⚖️</div>
+            <div class="lbody"><div class="lname">體重量測</div><div class="lmeta">5月28日 · 小黑</div></div>
+            <div><div class="lamount">3.2 kg</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <div class="tab-item active"><span class="ti">📊</span>總覽</div>
+      <div class="tab-item"><span class="ti">🐾</span>毛孩</div>
+      <div class="tab-item"><span class="ti">📋</span>紀錄</div>
+      <div class="tab-item"><span class="ti">📈</span>月報</div>
+    </div>
+    <div class="home-ind"><div class="hbar"></div></div>
+  </div>
+</div>
+
+<!-- ══════════════ 畫面 2: 寵物詳情 ══════════════ -->
+<div class="phone-wrap">
+  <div class="phone-label">02 · 寵物詳情</div>
+  <div class="phone">
+    <div class="status-bar"><span class="s-time">9:42</span><span class="s-icons">▲◉▓</span></div>
+    <div class="header">
+      <div class="back-row">‹ 返回</div>
+      <div class="header-title center">小黑</div>
+      <div class="ibtn">⋯</div>
+    </div>
+    <div class="content">
+      <!-- Pet hero -->
+      <div class="pet-hero">
+        <div class="hero-emoji">🐶</div>
+        <div>
+          <div class="hero-name">小黑</div>
+          <div class="hero-sub">柴犬 · ♂ 公 · 3 歲 2 個月</div>
+          <div class="hero-chips">
+            <span class="chip chip-g">● 健康</span>
+            <span class="chip chip-d">正常體重</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-val">3.2<small style="font-size:10px;font-weight:500"> kg</small></div>
+          <div class="stat-lbl">最新體重</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">12</div>
+          <div class="stat-lbl">紀錄筆數</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--primary)">$800</div>
+          <div class="stat-lbl">本月費用</div>
+        </div>
+      </div>
+
+      <!-- Weight SVG chart -->
+      <div class="chart-card">
+        <div class="chart-head">
+          <div class="chart-title">WEIGHT TREND</div>
+          <div class="chart-range">近 6 次 ›</div>
+        </div>
+        <div class="chart-svg-wrap">
+          <svg viewBox="0 0 260 70" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block">
+            <defs>
+              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#34D399" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#34D399" stop-opacity="0.02"/>
+              </linearGradient>
+            </defs>
+            <!-- Area fill -->
+            <path d="M0,55 L52,22 L104,38 L156,22 L208,5 L260,22 L260,70 L0,70 Z" fill="url(#areaGrad)"/>
+            <!-- Line -->
+            <polyline points="0,55 52,22 104,38 156,22 208,5 260,22" fill="none" stroke="#34D399" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+            <!-- Dots -->
+            <circle cx="0"   cy="55" r="3.5" fill="#34D399"/>
+            <circle cx="52"  cy="22" r="3.5" fill="#34D399"/>
+            <circle cx="104" cy="38" r="3.5" fill="#34D399"/>
+            <circle cx="156" cy="22" r="3.5" fill="#34D399"/>
+            <circle cx="208" cy="5"  r="3.5" fill="#34D399"/>
+            <circle cx="260" cy="22" r="5" fill="#34D399" stroke="#1A1D27" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="chart-labels">
+          <span class="chart-lbl">3月</span>
+          <span class="chart-lbl">4月</span>
+          <span class="chart-lbl">4月</span>
+          <span class="chart-lbl">5月</span>
+          <span class="chart-lbl">5月</span>
+          <span class="chart-lbl">6月</span>
+        </div>
+        <div class="chart-latest">
+          <span class="chart-latest-val">3.2</span>
+          <span class="chart-latest-unit">kg</span>
+          <span class="chart-latest-diff">▼ 0.1 前次</span>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div>
+        <div class="sec-row" style="margin-bottom:8px"><div class="sec-title">TIMELINE</div><div class="sec-link">全部 ›</div></div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="licon ic-red" style="flex-shrink:0">🏥</div>
+            <div style="flex:1"><div class="tl-n">定期健檢</div><div class="tl-m">06/03</div></div>
+            <div class="tl-right">
+              <span class="type-badge badge-red">就醫</span>
+              <span class="tl-a">NT$800</span>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="licon ic-info" style="flex-shrink:0">⚖️</div>
+            <div style="flex:1"><div class="tl-n">體重量測</div><div class="tl-m">05/28</div></div>
+            <div class="tl-right">
+              <span class="type-badge badge-info">體重</span>
+              <span class="tl-a">3.2 kg</span>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="licon ic-green" style="flex-shrink:0">💉</div>
+            <div style="flex:1"><div class="tl-n">狂犬病疫苗</div><div class="tl-m">05/20</div></div>
+            <div class="tl-right">
+              <span class="type-badge badge-g">疫苗</span>
+              <span class="tl-a">NT$450</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <div class="tab-item"><span class="ti">📊</span>總覽</div>
+      <div class="tab-item active"><span class="ti">🐾</span>毛孩</div>
+      <div class="tab-item"><span class="ti">📋</span>紀錄</div>
+      <div class="tab-item"><span class="ti">📈</span>月報</div>
+    </div>
+    <div class="home-ind"><div class="hbar"></div></div>
+  </div>
+</div>
+
+<!-- ══════════════ 畫面 3: 新增紀錄 ══════════════ -->
+<div class="phone-wrap">
+  <div class="phone-label">03 · 新增紀錄</div>
+  <div class="phone">
+    <div class="status-bar"><span class="s-time">9:43</span><span class="s-icons">▲◉▓</span></div>
+    <div class="header">
+      <div style="font-size:18px;color:var(--text-sub);width:36px;text-align:center">✕</div>
+      <div class="header-title center">新增紀錄</div>
+      <div style="width:36px"></div>
+    </div>
+    <div class="content">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div>
+          <div class="flabel">TYPE</div>
+          <div class="chip-row">
+            <div class="hchip sel">💰 費用</div>
+            <div class="hchip">⚖ 體重</div>
+            <div class="hchip">🏥 就醫</div>
+            <div class="hchip">💉 疫苗</div>
+          </div>
+        </div>
+        <div>
+          <div class="flabel">PET</div>
+          <div class="chip-row">
+            <div class="hchip sel">🐶 小黑</div>
+            <div class="hchip">🐱 咪咪</div>
+          </div>
+        </div>
+        <div>
+          <div class="flabel">AMOUNT</div>
+          <div class="finput lg"><span class="fpfx">NT$</span><span style="flex:1;color:var(--text)">800</span><span style="color:var(--primary);font-weight:300">|</span></div>
+        </div>
+        <div>
+          <div class="flabel">DATE</div>
+          <div class="finput"><span>📅</span><span style="flex:1;font-size:14px">2026 / 06 / 07</span><span style="color:var(--text-sub)">▾</span></div>
+        </div>
+        <div>
+          <div class="flabel">CATEGORY</div>
+          <div class="chip-row">
+            <div class="hchip sel">醫療</div>
+            <div class="hchip">食物</div>
+            <div class="hchip">美容</div>
+            <div class="hchip">玩具</div>
+          </div>
+        </div>
+        <div>
+          <div class="flabel">NOTE <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px">(optional)</span></div>
+          <div class="finput" style="height:58px;align-items:flex-start;padding-top:11px"><span style="color:var(--text-sub);font-size:13px">備註說明…</span></div>
+        </div>
+        <div class="save-btn">SAVE RECORD</div>
+      </div>
+    </div>
+    <div class="home-ind"><div class="hbar"></div></div>
+  </div>
+</div>
+
+<!-- ══════════════ 畫面 4: 月報 ══════════════ -->
+<div class="phone-wrap">
+  <div class="phone-label">04 · 月報分析</div>
+  <div class="phone">
+    <div class="status-bar"><span class="s-time">9:44</span><span class="s-icons">▲◉▓</span></div>
+    <div class="header">
+      <div class="header-title">月報</div>
+      <div class="ibtn">⊞</div>
+    </div>
+    <div class="content">
+      <!-- Month nav -->
+      <div class="month-header">
+        <div class="month-nav">
+          <span class="month-arr">‹</span>
+          <span class="month-curr">2026 年 6 月</span>
+          <span class="month-arr">›</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-sub)">進行中</div>
+      </div>
+
+      <!-- Total -->
+      <div class="report-total">
+        <div class="rt-label">TOTAL SPENT</div>
+        <div class="rt-amount">NT$3,250</div>
+        <div class="rt-meta">6 筆紀錄 · 預算剩餘 NT$1,750</div>
+        <div class="rt-row">
+          <div class="rt-stat"><div class="rt-sv">NT$2,000</div><div class="rt-sl">小黑</div></div>
+          <div class="rt-stat"><div class="rt-sv">NT$1,250</div><div class="rt-sl">咪咪</div></div>
+          <div class="rt-stat"><div class="rt-sv">6</div><div class="rt-sl">筆紀錄</div></div>
+        </div>
+      </div>
+
+      <!-- Category breakdown -->
+      <div>
+        <div class="sec-row" style="margin-bottom:8px"><div class="sec-title">CATEGORY BREAKDOWN</div></div>
+        <div class="cat-card">
+          <div class="cat-item">
+            <div class="cat-row"><span class="cat-name">🏥 醫療 / 就醫</span><span class="cat-amount">NT$2,000</span></div>
+            <div class="cat-bar-bg"><div class="cat-bar-fill fill-red" style="width:62%"></div></div>
+          </div>
+          <div class="cat-item">
+            <div class="cat-row"><span class="cat-name">🍖 食物 / 飼料</span><span class="cat-amount">NT$700</span></div>
+            <div class="cat-bar-bg"><div class="cat-bar-fill fill-blue" style="width:22%"></div></div>
+          </div>
+          <div class="cat-item">
+            <div class="cat-row"><span class="cat-name">🧸 玩具 / 其他</span><span class="cat-amount">NT$350</span></div>
+            <div class="cat-bar-bg"><div class="cat-bar-fill fill-green" style="width:11%"></div></div>
+          </div>
+          <div class="cat-item">
+            <div class="cat-row"><span class="cat-name">✂ 美容 / 洗澡</span><span class="cat-amount">NT$200</span></div>
+            <div class="cat-bar-bg"><div class="cat-bar-fill fill-warn" style="width:6%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-pet comparison -->
+      <div>
+        <div class="sec-row" style="margin-bottom:8px"><div class="sec-title">PER PET</div></div>
+        <div class="compare-card">
+          <div class="cmp-item">
+            <div class="cmp-emoji">🐶</div>
+            <div class="cmp-name">小黑</div>
+            <div class="cmp-bar-bg"><div class="cmp-bar-fill" style="width:62%"></div></div>
+            <div class="cmp-amount">$2,000</div>
+          </div>
+          <div class="cmp-item">
+            <div class="cmp-emoji">🐱</div>
+            <div class="cmp-name">咪咪</div>
+            <div class="cmp-bar-bg"><div class="cmp-bar-fill" style="width:38%;background:var(--info)"></div></div>
+            <div class="cmp-amount">$1,250</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <div class="tab-item"><span class="ti">📊</span>總覽</div>
+      <div class="tab-item"><span class="ti">🐾</span>毛孩</div>
+      <div class="tab-item"><span class="ti">📋</span>紀錄</div>
+      <div class="tab-item active"><span class="ti">📈</span>月報</div>
+    </div>
+    <div class="home-ind"><div class="hbar"></div></div>
+  </div>
+</div>
+
+</body>
+</html>

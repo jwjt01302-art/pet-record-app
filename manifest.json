@@ -1,0 +1,14 @@
+{
+  "name": "寵物紀錄",
+  "short_name": "寵物紀錄",
+  "description": "記錄寵物的費用、體重、就醫紀錄，並計算每日飼料熱量。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFBF5",
+  "theme_color": "#F97316",
+  "lang": "zh-TW",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

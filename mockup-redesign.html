@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>寵物紀錄 App — UI 改版模擬圖</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #EDE9E4;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px;
+    padding: 48px 56px;
+    align-items: flex-start;
+  }
+
+  /* ── Phone Frame ── */
+  .phone-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .phone-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #78716C;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+  .phone-note {
+    font-size: 11px;
+    color: #A8A29E;
+    text-align: center;
+    max-width: 320px;
+    line-height: 1.5;
+  }
+  .phone {
+    width: 320px;
+    height: 640px;
+    background: #FFFBF5;
+    border-radius: 44px;
+    box-shadow: 0 0 0 8px #1C1917, 0 0 0 10px #44403C, 0 28px 56px rgba(0,0,0,0.40);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: #FFFFFF;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 4px;
+    border-bottom: 1px solid #E7E5E4;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+  .header-title {
+    flex: 1;
+    font-size: 17px;
+    font-weight: 700;
+    color: #1C1917;
+    text-align: center;
+  }
+  .icon-btn {
+    /* ✅ 改善：44×44px 觸控目標 */
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #57534E;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { background: #FEF3E2; }
+
+  /* ── Scroll Content ── */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scrollbar-width: none;
+  }
+  .content::-webkit-scrollbar { display: none; }
+
+  /* ── Summary Banner ── */
+  .summary-banner {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 16px 20px;
+    box-shadow: 0 4px 16px rgba(249,115,22,0.35);
+  }
+  .banner-label { font-size: 11px; opacity: 0.85; margin-bottom: 4px; }
+  .banner-value { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+  .banner-sub   { font-size: 11px; opacity: 0.70; margin-top: 3px; }
+
+  /* ── Section Header ── */
+  .section-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1C1917;
+  }
+  .section-link {
+    font-size: 12px;
+    color: #F97316;
+    font-weight: 600;
+  }
+
+  /* ── Pet Grid ── */
+  .pet-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .pet-card {
+    background: #FFFFFF;
+    border: 1px solid #E7E5E4;
+    border-radius: 16px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+    cursor: pointer;
+    transition: box-shadow .15s;
+  }
+  .pet-card:active { box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+  .pet-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #FFEDD5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 4px;
+    border: 2px solid #FED7AA;
+  }
+  .pet-name  { font-size: 14px; font-weight: 700; color: #1C1917; }
+  .pet-stat  { font-size: 11px; color: #78716C; }
+  .pet-stat span { color: #F97316; font-weight: 600; }
+
+  /* ── Expense List ── */
+  .list-card {
+    background: #FFFFFF;
+    border: 1px solid #E7E5E4;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  }
+  .list-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid #F5F5F4;
+    font-size: 13px;
+    color: #1C1917;
+  }
+  .list-item:last-child { border-bottom: none; }
+  .list-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .icon-red    { background: #FEE2E2; }
+  .icon-green  { background: #DCFCE7; }
+  .icon-blue   { background: #DBEAFE; }
+  .icon-orange { background: #FFEDD5; }
+  .list-body  { flex: 1; min-width: 0; }
+  .list-name  { font-size: 13px; font-weight: 600; color: #1C1917; }
+  .list-meta  { font-size: 11px; color: #A8A29E; margin-top: 1px; }
+  /* ✅ 加深 text-3 至 #78716C */
+  .list-meta-dark { color: #78716C; }
+  .list-amount { font-size: 13px; font-weight: 700; color: #1C1917; white-space: nowrap; }
+  .list-arrow  { color: #D6D3D1; font-size: 16px; margin-left: 2px; }
+
+  /* ════════════════════════════════════════════
+     畫面 2：抽屜改版
+  ════════════════════════════════════════════ */
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.48);
+    z-index: 20;
+  }
+  .drawer {
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    width: 240px;
+    background: #FFFFFF;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 4px 0 24px rgba(0,0,0,.22);
+  }
+
+  /* ✅ 改善：漸層 drawer header */
+  .drawer-header {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+    padding: 28px 20px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .drawer-logo-wrap {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+  .drawer-app-name  { font-size: 17px; font-weight: 800; color: #fff; }
+  .drawer-app-sub   { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 1px; }
+
+  .drawer-nav {
+    flex: 1;
+    padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 20px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #57534E;
+    cursor: pointer;
+    /* ✅ 改善：左側指示條 border-left placeholder */
+    border-left: 3px solid transparent;
+    transition: background .15s;
+  }
+  /* ✅ 改善：active 用左側橙色指示條 + 淡底色 */
+  .nav-item.active {
+    background: #FFEDD5;
+    color: #F97316;
+    font-weight: 700;
+    border-left-color: #F97316;
+  }
+  .nav-item:hover { background: #FEF3E2; }
+  .nav-icon { font-size: 20px; width: 28px; text-align: center; }
+  .nav-divider { height: 1px; background: #F0EDE8; margin: 6px 16px; }
+
+  .drawer-footer {
+    padding: 16px 20px;
+    border-top: 1px solid #F0EDE8;
+    flex-shrink: 0;
+  }
+
+  /* ✅ 改善：toggle switch 取代按鈕 */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #57534E;
+    font-weight: 500;
+  }
+  .toggle-label { flex: 1; }
+  .toggle {
+    width: 44px;
+    height: 24px;
+    background: #E7E5E4;
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    transition: background .2s;
+    flex-shrink: 0;
+  }
+  .toggle.on { background: #F97316; }
+  .toggle-dot {
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.25);
+    transition: left .2s;
+  }
+  .toggle.on .toggle-dot { left: 22px; }
+
+  /* ════════════════════════════════════════════
+     畫面 3：寵物詳情 + 費用/體重
+  ════════════════════════════════════════════ */
+  .pet-hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #FFFFFF;
+    border: 1px solid #E7E5E4;
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  }
+  .pet-hero-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #FFEDD5;
+    border: 3px solid #FED7AA;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    flex-shrink: 0;
+  }
+  .pet-hero-name  { font-size: 22px; font-weight: 800; color: #1C1917; }
+  .pet-hero-sub   { font-size: 13px; color: #78716C; margin-top: 3px; }
+  .pet-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+    background: #FFEDD5;
+    color: #EA580C;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  /* 快速操作按鈕列 */
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .action-btn {
+    background: #FFFFFF;
+    border: 1px solid #E7E5E4;
+    border-radius: 14px;
+    padding: 12px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  }
+  .action-btn-icon { font-size: 22px; }
+  .action-btn-label { font-size: 11px; color: #57534E; font-weight: 500; }
+
+  /* 體重卡 */
+  .weight-summary {
+    background: #FFFFFF;
+    border: 1px solid #E7E5E4;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  }
+  .weight-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .weight-title { font-size: 13px; font-weight: 700; color: #78716C; text-transform: uppercase; letter-spacing: .5px; }
+  .weight-add   { font-size: 20px; color: #F97316; font-weight: 700; cursor: pointer; }
+
+  /* SVG chart placeholder */
+  .chart-area {
+    height: 64px;
+    background: #FFFBF5;
+    border-radius: 10px;
+    display: flex;
+    align-items: flex-end;
+    padding: 8px 4px 4px;
+    gap: 6px;
+    overflow: hidden;
+  }
+  .bar {
+    flex: 1;
+    border-radius: 4px 4px 0 0;
+    background: #FED7AA;
+    transition: height .3s;
+  }
+  .bar.highlight { background: #F97316; }
+
+  .weight-stats {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .weight-stat-item {
+    flex: 1;
+    text-align: center;
+    background: #FFFBF5;
+    border-radius: 10px;
+    padding: 8px 4px;
+  }
+  .weight-stat-val { font-size: 16px; font-weight: 800; color: #1C1917; }
+  .weight-stat-lbl { font-size: 10px; color: #A8A29E; margin-top: 2px; }
+
+  /* ── 改版前後比較標籤 ── */
+  .diff-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    max-width: 320px;
+  }
+  .diff-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 999px;
+    letter-spacing: .4px;
+  }
+  .tag-before { background: #FEE2E2; color: #DC2626; }
+  .tag-after  { background: #DCFCE7; color: #16A34A; }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    max-width: 280px;
+    align-self: flex-start;
+    margin-top: 30px;
+  }
+  .legend h2 { font-size: 14px; font-weight: 700; color: #1C1917; margin-bottom: 4px; }
+  .legend-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12px;
+    color: #57534E;
+    line-height: 1.5;
+  }
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+  .dot-red    { background: #EF4444; }
+  .dot-green  { background: #16A34A; }
+  .dot-orange { background: #F97316; }
+
+  /* ── Bottom safe area ── */
+  .bottom-safe {
+    height: 20px;
+    background: #FFFFFF;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .home-indicator {
+    width: 120px;
+    height: 4px;
+    background: #1C1917;
+    border-radius: 2px;
+    opacity: 0.15;
+  }
+
+  /* ── FAB ── */
+  .fab {
+    position: absolute;
+    bottom: 28px;
+    right: 16px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #F97316;
+    color: #fff;
+    font-size: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(249,115,22,0.45);
+    cursor: pointer;
+    z-index: 10;
+    font-weight: 300;
+  }
+
+  /* ── 改版對比 row ── */
+  .compare-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+  }
+  .vs-arrow {
+    font-size: 24px;
+    color: #A8A29E;
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════ 畫面 1：Dashboard 改版後 ════════════ -->
+<div class="phone-wrap">
+  <div class="phone-label">畫面 1 — Dashboard（改版後）</div>
+  <div class="phone">
+    <div class="header">
+      <div class="icon-btn">☰</div>
+      <!-- ✅ 改善：header 標題加入品牌 icon -->
+      <div class="header-title">🐾 寵物紀錄</div>
+      <div class="icon-btn">🌙</div>
+    </div>
+    <div class="content">
+
+      <!-- ✅ 新增：全局 Summary Banner -->
+      <div class="summary-banner">
+        <div class="banner-label">本月總支出（全部毛孩）</div>
+        <div class="banner-value">NT$ 3,250</div>
+        <div class="banner-sub">2026 年 6 月 · 已記錄 5 筆</div>
+      </div>
+
+      <!-- ✅ 改版：Pet Grid 精簡卡片 -->
+      <div>
+        <div class="section-row" style="margin-bottom:10px">
+          <div class="section-title">我的毛孩</div>
+          <div class="section-link">查看全部 ›</div>
+        </div>
+        <div class="pet-grid">
+          <div class="pet-card">
+            <div class="pet-avatar">🐶</div>
+            <div class="pet-name">小黑</div>
+            <div class="pet-stat">體重 <span>3.2 kg</span></div>
+            <div class="pet-stat">本月 <span>NT$1,200</span></div>
+          </div>
+          <div class="pet-card">
+            <div class="pet-avatar">🐱</div>
+            <div class="pet-name">咪咪</div>
+            <div class="pet-stat">體重 <span>4.1 kg</span></div>
+            <div class="pet-stat">本月 <span>NT$2,050</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ✅ 改版：費用移出 pet card，獨立區塊 -->
+      <div>
+        <div class="section-row" style="margin-bottom:10px">
+          <div class="section-title">最近費用</div>
+          <div class="section-link">全部 ›</div>
+        </div>
+        <div class="list-card">
+          <div class="list-item">
+            <div class="list-icon icon-red">🏥</div>
+            <div class="list-body">
+              <div class="list-name">定期健檢</div>
+              <!-- ✅ 改善：text-3 加深至 #78716C -->
+              <div class="list-meta list-meta-dark">6月3日 · 小黑</div>
+            </div>
+            <div class="list-amount">NT$800</div>
+            <div class="list-arrow">›</div>
+          </div>
+          <div class="list-item">
+            <div class="list-icon icon-green">🍖</div>
+            <div class="list-body">
+              <div class="list-name">飼料補充</div>
+              <div class="list-meta list-meta-dark">6月1日 · 咪咪</div>
+            </div>
+            <div class="list-amount">NT$350</div>
+            <div class="list-arrow">›</div>
+          </div>
+          <div class="list-item">
+            <div class="list-icon icon-blue">🧸</div>
+            <div class="list-body">
+              <div class="list-name">玩具</div>
+              <div class="list-meta list-meta-dark">5月28日 · 小黑</div>
+            </div>
+            <div class="list-amount">NT$180</div>
+            <div class="list-arrow">›</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <!-- ✅ FAB + bottom safe area -->
+    <div class="fab">＋</div>
+    <div class="bottom-safe"><div class="home-indicator"></div></div>
+  </div>
+  <div class="phone-note">
+    ✅ 加入全局摘要 banner<br>
+    ✅ 費用移出 per-pet 卡片，改為獨立列表<br>
+    ✅ Header 加品牌 icon
+  </div>
+</div>
+
+<!-- ════════════ 畫面 2：抽屜改版 ════════════ -->
+<div class="phone-wrap">
+  <div class="phone-label">畫面 2 — 抽屜導覽（改版後）</div>
+  <div class="phone">
+    <div class="header" style="z-index:1">
+      <div class="icon-btn">☰</div>
+      <div class="header-title">🐾 寵物紀錄</div>
+      <div class="icon-btn">🌙</div>
+    </div>
+    <div class="backdrop"></div>
+    <div class="drawer">
+      <!-- ✅ 改善：漸層 header 取代純文字 -->
+      <div class="drawer-header">
+        <div class="drawer-logo-wrap">🐾</div>
+        <div>
+          <div class="drawer-app-name">寵物紀錄</div>
+          <div class="drawer-app-sub">記錄毛孩的每一天</div>
+        </div>
+      </div>
+      <div class="drawer-nav">
+        <!-- ✅ 改善：active 加左側橙色指示條 -->
+        <div class="nav-item active">
+          <span class="nav-icon">🏠</span> 首頁
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">🐾</span> 寵物管理
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">💰</span> 費用紀錄
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">⚖️</span> 體重紀錄
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">🏥</span> 就醫紀錄
+        </div>
+        <div class="nav-divider"></div>
+        <div class="nav-item">
+          <span class="nav-icon">🍖</span> 飼料計算器
+        </div>
+      </div>
+      <!-- ✅ 改善：toggle switch 取代 btn-ghost 按鈕 -->
+      <div class="drawer-footer">
+        <div class="toggle-row">
+          <span>🌙</span>
+          <span class="toggle-label">深色模式</span>
+          <div class="toggle">
+            <div class="toggle-dot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="phone-note">
+    ✅ 抽屜 header 橙色漸層<br>
+    ✅ active 項目加左側指示條<br>
+    ✅ 主題切換改 toggle switch
+  </div>
+</div>
+
+<!-- ════════════ 畫面 3：寵物詳情 ════════════ -->
+<div class="phone-wrap">
+  <div class="phone-label">畫面 3 — 寵物詳情頁</div>
+  <div class="phone">
+    <div class="header">
+      <div class="icon-btn">‹</div>
+      <div class="header-title">小黑</div>
+      <div class="icon-btn">⋯</div>
+    </div>
+    <div class="content">
+
+      <!-- Pet Hero Card -->
+      <div class="pet-hero">
+        <div class="pet-hero-avatar">🐶</div>
+        <div>
+          <div class="pet-hero-name">小黑</div>
+          <div class="pet-hero-sub">柴犬 · 男生 · 3 歲 2 個月</div>
+          <div class="pet-hero-badge">🐾 狗狗</div>
+        </div>
+      </div>
+
+      <!-- 快速操作列 -->
+      <div class="action-grid">
+        <div class="action-btn">
+          <span class="action-btn-icon">💰</span>
+          <span class="action-btn-label">費用</span>
+        </div>
+        <div class="action-btn">
+          <span class="action-btn-icon">⚖️</span>
+          <span class="action-btn-label">體重</span>
+        </div>
+        <div class="action-btn">
+          <span class="action-btn-icon">🏥</span>
+          <span class="action-btn-label">就醫</span>
+        </div>
+        <div class="action-btn">
+          <span class="action-btn-icon">🍖</span>
+          <span class="action-btn-label">計算器</span>
+        </div>
+      </div>
+
+      <!-- 體重摘要卡 -->
+      <div class="weight-summary">
+        <div class="weight-header">
+          <div class="weight-title">近期體重</div>
+          <div class="weight-add">＋</div>
+        </div>
+        <div class="chart-area">
+          <div class="bar" style="height:40%"></div>
+          <div class="bar" style="height:55%"></div>
+          <div class="bar" style="height:50%"></div>
+          <div class="bar" style="height:62%"></div>
+          <div class="bar" style="height:58%"></div>
+          <div class="bar highlight" style="height:64%"></div>
+        </div>
+        <div class="weight-stats">
+          <div class="weight-stat-item">
+            <div class="weight-stat-val">3.2<span style="font-size:11px;font-weight:500"> kg</span></div>
+            <div class="weight-stat-lbl">最新</div>
+          </div>
+          <div class="weight-stat-item">
+            <div class="weight-stat-val" style="color:#16A34A">▼ 0.1</div>
+            <div class="weight-stat-lbl">上次變化</div>
+          </div>
+          <div class="weight-stat-item">
+            <div class="weight-stat-val">6</div>
+            <div class="weight-stat-lbl">紀錄筆數</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 最近費用 -->
+      <div>
+        <div class="section-row" style="margin-bottom:10px">
+          <div class="section-title">最近費用</div>
+          <div class="section-link">全部 ›</div>
+        </div>
+        <div class="list-card">
+          <div class="list-item">
+            <div class="list-icon icon-red">🏥</div>
+            <div class="list-body">
+              <div class="list-name">定期健檢</div>
+              <div class="list-meta list-meta-dark">6月3日</div>
+            </div>
+            <div class="list-amount">NT$800</div>
+            <div class="list-arrow">›</div>
+          </div>
+          <div class="list-item">
+            <div class="list-icon icon-orange">🍖</div>
+            <div class="list-body">
+              <div class="list-name">狗糧補充</div>
+              <div class="list-meta list-meta-dark">5月20日</div>
+            </div>
+            <div class="list-amount">NT$400</div>
+            <div class="list-arrow">›</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="bottom-safe"><div class="home-indicator"></div></div>
+  </div>
+  <div class="phone-note">
+    寵物詳情頁整體參考<br>
+    ✅ Hero 卡片視覺層次提升<br>
+    ✅ 體重迷你圖表
+  </div>
+</div>
+
+<!-- ════════════ 改版對比細節 ════════════ -->
+<div class="legend">
+  <h2>🔴 高優先改善點</h2>
+  <div class="legend-item">
+    <div class="legend-dot dot-red"></div>
+    <span>Dashboard 加全局 summary-banner（所有寵物本月總支出）</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot dot-red"></div>
+    <span>費用移出 per-pet 卡片，改為頁面底部獨立列表</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot dot-red"></div>
+    <span>Drawer header 加橙色漸層品牌識別</span>
+  </div>
+
+  <h2 style="margin-top:10px">🟡 中優先改善點</h2>
+  <div class="legend-item">
+    <div class="legend-dot dot-orange"></div>
+    <span>--text-3 從 #A8A29E 加深至 #78716C（WCAG AA）</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot dot-orange"></div>
+    <span>stat-label / chart-label 從 10px 改 11px</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot dot-orange"></div>
+    <span>.icon-btn 從 40×40px 改 44×44px（觸控標準）</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot dot-orange"></div>
+    <span>Drawer active 加左側橙色 3px 指示條</span>
+  </div>
+
+  <h2 style="margin-top:10px">🟢 低優先潤色</h2>
+  <div class="legend-item">
+    <div class="legend-dot dot-green"></div>
+    <span>Header 標題加 🐾 icon 增加品牌感</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot dot-green"></div>
+    <span>主題切換改 toggle switch 樣式</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot dot-green"></div>
+    <span>快速連結列提取 .nav-quick CSS class</span>
+  </div>
+</div>
+
+</body>
+</html>
