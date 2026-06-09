@@ -1,4 +1,4 @@
-const CACHE = 'pet-records-v3';
+const CACHE = 'pet-records-v6';
 
 const ASSETS = [
   './',
@@ -27,6 +27,7 @@ const ASSETS = [
   './ui/lineChart.js',
   './features/calculator/calculator.data.js',
   './features/calculator/calculator.core.js',
+  './features/calculator/calculator.repo.js',
   './features/calculator/calculator.view.js',
   './features/pets/pets.repo.js',
   './features/pets/pets.api.js',
@@ -40,6 +41,8 @@ const ASSETS = [
   './features/medical/medical.repo.js',
   './features/medical/medical.view.js',
   './features/dashboard/dashboard.view.js',
+  './features/backup/backup.core.js',
+  './features/backup/backup.view.js',
 ];
 
 self.addEventListener('install', event => {

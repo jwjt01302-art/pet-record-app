@@ -378,6 +378,125 @@
 .nav-fab:active { transform: scale(0.91); }
 .nav-fab:hover  { box-shadow: 0 6px 20px rgba(196,113,78,.55); }
 
+/* ── Action Sheet ────────────────────────────── */
+.action-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  background: rgba(0,0,0,0.45);
+  animation: fadeIn 0.18s ease;
+}
+.action-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 401;
+  background: var(--surface);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  padding: var(--space-3) var(--space-4) calc(env(safe-area-inset-bottom, 0px) + var(--space-4));
+  animation: slideUp 0.22s var(--ease);
+}
+.action-sheet-backdrop.action-sheet-out,
+.action-sheet.action-sheet-out {
+  animation: none;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: opacity 0.18s, transform 0.18s;
+}
+.action-sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  margin: 0 auto var(--space-3);
+}
+.action-sheet-title {
+  text-align: center;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semi);
+  color: var(--text-3);
+  margin-bottom: var(--space-3);
+}
+.action-sheet-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  text-decoration: none;
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: var(--fw-medium);
+  transition: background var(--dur-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+.action-sheet-item:hover { background: var(--surface-2); }
+.action-sheet-icon { font-size: 1.4rem; width: 32px; text-align: center; }
+.action-sheet-cancel {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  border: none;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--text-base);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+.action-sheet-cancel:active { background: var(--surface-3); }
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Medical Category Filter ─────────────────── */
+.category-filter-strip {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding: 0 0 var(--space-2);
+  margin-bottom: var(--space-3);
+  scrollbar-width: none;
+}
+.category-filter-strip::-webkit-scrollbar { display: none; }
+.category-chip {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+.category-chip.active {
+  background: var(--accent-light);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.medical-cat-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 10px;
+  font-weight: var(--fw-medium);
+  vertical-align: middle;
+}
+
 /* ── Cards ───────────────────────────────────── */
 .card {
   background: var(--surface);

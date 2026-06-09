@@ -8,6 +8,18 @@ import { renderEmptyState } from '../../ui/emptyState.js';
 import { pickImages, displayBlob } from '../../ui/imagePicker.js';
 import { emit, EVENTS } from '../../core/events.js';
 
+const CATEGORIES = [
+  { value: 'checkup',  label: '健康檢查', icon: '🩺' },
+  { value: 'vaccine',  label: '疫苗',     icon: '💉' },
+  { value: 'deworm',   label: '驅蟲',     icon: '🐛' },
+  { value: 'surgery',  label: '手術',     icon: '🔬' },
+  { value: 'other',    label: '其他',     icon: '🏥' },
+];
+
+function getCategoryInfo(value) {
+  return CATEGORIES.find(c => c.value === value) ?? CATEGORIES[CATEGORIES.length - 1];
+}
+
 export async function render(container, params) {
   document.getElementById('page-title').textContent = '醫療紀錄';
 
@@ -26,13 +38,34 @@ export async function render(container, params) {
   });
   container.appendChild(strip);
 
+  // Category filter chips
+  let activeCategory = null;
+  const catStrip = document.createElement('div');
+  catStrip.className = 'category-filter-strip';
+  catStrip.innerHTML = [{ value: null, label: '全部', icon: '📋' }, ...CATEGORIES].map(c => `
+    <button class="category-chip${c.value === null ? ' active' : ''}" data-cat="${c.value ?? ''}">
+      ${c.icon} ${c.label}
+    </button>
+  `).join('');
+  catStrip.querySelectorAll('.category-chip').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      activeCategory = btn.dataset.cat || null;
+      catStrip.querySelectorAll('.category-chip').forEach(b => b.classList.toggle('active', b === btn));
+      await refreshList();
+    });
+  });
+  container.appendChild(catStrip);
+
   const listWrap = document.createElement('div');
   listWrap.id = 'medical-list';
   container.appendChild(listWrap);
 
   async function refreshList() {
     strip.querySelectorAll('.pet-chip').forEach(c => c.classList.toggle('active', c.dataset.id === activePetId));
-    const records = await listByPet(activePetId);
+    const allRecords = await listByPet(activePetId);
+    const records = activeCategory
+      ? allRecords.filter(r => (r.category ?? 'other') === activeCategory)
+      : allRecords;
     renderMedicalList(listWrap, records, activePetId, refreshList);
   }
 
@@ -89,11 +122,12 @@ function renderMedicalList(listWrap, records, activePetId, onRefresh) {
     const nvBadge = nvDays !== null && nvDays >= 0
       ? `<div class="next-visit-badge${nvDays <= 2 ? ' urgent' : ''}">📅 下次回診：${r.nextVisitDate}${nvDays === 0 ? '（今天）' : nvDays === 1 ? '（明天）' : ''}</div>`
       : '';
+    const cat = getCategoryInfo(r.category ?? 'other');
     card.innerHTML = `
       <div class="medical-card-header">
-        <div style="font-size:2rem;flex-shrink:0">🏥</div>
+        <div style="font-size:2rem;flex-shrink:0">${cat.icon}</div>
         <div style="flex:1;min-width:0">
-          <div class="medical-title">${esc(r.title || '醫療紀錄')}</div>
+          <div class="medical-title">${esc(r.title || '醫療紀錄')}<span class="medical-cat-badge">${cat.label}</span></div>
           <div class="medical-date">${r.date}</div>
           ${nvBadge}
         </div>
@@ -148,6 +182,16 @@ function openMedicalForm(record, defaultPetId, onDone) {
   const content = document.createElement('div');
   content.innerHTML = `
     <div class="form-group">
+      <label class="form-label">類別</label>
+      <div class="segment" style="flex-wrap:wrap;gap:var(--space-2)">
+        ${CATEGORIES.map(c => `
+          <button type="button" class="segment-btn${(record?.category ?? 'other') === c.value ? ' active' : ''}" data-category="${c.value}">
+            ${c.icon} ${c.label}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+    <div class="form-group">
       <label class="form-label">診斷 / 標題 <span class="required">*</span></label>
       <input class="form-input" id="f-title" type="text" maxlength="80" value="${esc(record?.title ?? '')}" placeholder="例：定期健康檢查"/>
       <div class="form-error" id="e-title"></div>
@@ -169,6 +213,16 @@ function openMedicalForm(record, defaultPetId, onDone) {
       <div id="photo-grid" class="photo-grid"></div>
     </div>
   `;
+
+  // Category toggle
+  let selectedCategory = record?.category ?? 'other';
+  content.querySelectorAll('[data-category]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedCategory = btn.dataset.category;
+      content.querySelectorAll('[data-category]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
 
   const grid = content.querySelector('#photo-grid');
   renderPhotoGrid(grid, pendingPhotos, () => {
@@ -202,6 +256,7 @@ function openMedicalForm(record, defaultPetId, onDone) {
             date:          content.querySelector('#f-date').value || today,
             description:   content.querySelector('#f-desc').value.trim(),
             nextVisitDate,
+            category:      selectedCategory,
             photos:        pendingPhotos,
           };
 

@@ -3,6 +3,8 @@ import {
   DOG_STAGES, CAT_STAGES, BCS_DATA, WL_K,
   getStage, idealWeightRange, CAT_WARN_KG,
 } from './calculator.data.js';
+import { getPreset, savePreset } from './calculator.repo.js';
+import { showToast } from '../../ui/toast.js';
 
 let state = {
   species:        '',
@@ -10,13 +12,14 @@ let state = {
   weightLossMode: false,
 };
 
-export function render(container, _params) {
+export async function render(container, _params) {
   document.getElementById('page-title').textContent = '飼料計算器';
   state = { species: '', selectedBCS: null, weightLossMode: false };
-  renderForm(container);
+  const preset = await getPreset();
+  renderForm(container, preset);
 }
 
-function renderForm(container) {
+function renderForm(container, preset = null) {
   container.innerHTML = `
     <div id="calc-form">
       <!-- Step 1: Species -->
@@ -96,6 +99,8 @@ function renderForm(container) {
 
   renderBCSStrip(container.querySelector('#bcs-strip'), container);
   bindFormEvents(container);
+
+  if (preset) applyPreset(container, preset);
 }
 
 function renderBCSStrip(strip, container) {
@@ -246,6 +251,7 @@ function renderResult(container, r, currentWeight, species) {
 
     <div style="margin-top:var(--space-4);display:flex;gap:var(--space-3)">
       <button class="btn btn-secondary btn-full" id="calc-reset">重新計算</button>
+      <button class="btn btn-secondary btn-sm" id="calc-save" style="flex-shrink:0;white-space:nowrap">💾 儲存</button>
     </div>
     <p style="font-size:var(--text-xs);color:var(--text-3);margin-top:var(--space-4);text-align:center">
       本計算器僅供參考，實際餵食量請依個別狀況調整，必要時諮詢獸醫。
@@ -257,6 +263,42 @@ function renderResult(container, r, currentWeight, species) {
     container.querySelector('#calc-form').classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
+
+  container.querySelector('#calc-save').addEventListener('click', async () => {
+    const preset = {
+      species:        state.species,
+      weightLossMode: state.weightLossMode,
+      bcs:            state.selectedBCS,
+      weight:         container.querySelector('#weight')?.value ?? '',
+      lifeStage:      container.querySelector('#lifeStage')?.value ?? '',
+      foodKcal:       container.querySelector('#foodKcal')?.value ?? '',
+      mealCount:      container.querySelector('#mealCount')?.value ?? '2',
+      treatKcal:      container.querySelector('#treatKcal')?.value ?? '',
+      targetWeight:   container.querySelector('#targetWeight')?.value ?? '',
+    };
+    await savePreset(preset);
+    showToast('已儲存餵食設定', 'success');
+  });
+}
+
+function applyPreset(container, preset) {
+  if (preset.species) selectSpecies(preset.species, container);
+  if (preset.weight)     container.querySelector('#weight').value     = preset.weight;
+  if (preset.foodKcal)   container.querySelector('#foodKcal').value   = preset.foodKcal;
+  if (preset.mealCount)  container.querySelector('#mealCount').value  = preset.mealCount;
+  if (preset.treatKcal)  container.querySelector('#treatKcal').value  = preset.treatKcal;
+  if (preset.bcs)        selectBCS(preset.bcs, container);
+  if (preset.weightLossMode) {
+    container.querySelector('#wlToggle').checked = true;
+    state.weightLossMode = true;
+    container.querySelector('#wlTargetWrap').classList.remove('hidden');
+    if (preset.targetWeight) container.querySelector('#targetWeight').value = preset.targetWeight;
+    if (preset.species) lockStage(container);
+  }
+  if (preset.lifeStage && !preset.weightLossMode) {
+    const sel = container.querySelector('#lifeStage');
+    if (sel) sel.value = preset.lifeStage;
+  }
 }
 
 function validate(container) {
