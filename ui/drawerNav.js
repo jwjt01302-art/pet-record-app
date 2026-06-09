@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { href: '#/medical',    label: '醫療',     icon: '🏥' },
   { href: '#/calculator', label: '飼料計算器', icon: '🧮' },
   { href: '#/backup',     label: '備份還原',   icon: '☁️' },
+  { href: '#/changelog',  label: '版本更新',   icon: '📋' },
 ];
 
 function openDrawer() {

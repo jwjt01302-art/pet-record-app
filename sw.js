@@ -1,4 +1,4 @@
-const CACHE = 'pet-records-v6';
+const CACHE = 'pet-records-v7';
 
 const ASSETS = [
   './',
@@ -43,6 +43,7 @@ const ASSETS = [
   './features/dashboard/dashboard.view.js',
   './features/backup/backup.core.js',
   './features/backup/backup.view.js',
+  './features/changelog/changelog.view.js',
 ];
 
 self.addEventListener('install', event => {

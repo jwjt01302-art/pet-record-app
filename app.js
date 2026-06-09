@@ -9,6 +9,7 @@ import { render as weightRender     } from './features/weight/weight.view.js';
 import { render as medicalRender    } from './features/medical/medical.view.js';
 import { render as calculatorRender } from './features/calculator/calculator.view.js';
 import { render as backupRender     } from './features/backup/backup.view.js';
+import { render as changelogRender  } from './features/changelog/changelog.view.js';
 
 // ── Bootstrap ──────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
@@ -38,6 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
   registerRoute('/medical',       medicalRender);
   registerRoute('/calculator',    calculatorRender);
   registerRoute('/backup',        backupRender);
+  registerRoute('/changelog',     changelogRender);
 
   start();
 
