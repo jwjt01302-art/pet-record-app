@@ -6,7 +6,6 @@ export function pickImage({ maxEdge = MAX_EDGE, quality = QUALITY } = {}) {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
-    input.capture = 'environment';
 
     input.addEventListener('change', async () => {
       const file = input.files?.[0];
