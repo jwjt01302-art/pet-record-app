@@ -2,7 +2,6 @@ import { listPets, SPECIES_ICON } from '../pets/pets.api.js';
 import { listRecent, getCategoryInfo } from '../expenses/expenses.api.js';
 import { getLatestWeight } from '../weight/weight.api.js';
 import { listByPet as medicalListByPet } from '../medical/medical.repo.js';
-import { getLastBackupTime } from '../backup/backup.core.js';
 import { renderEmptyState } from '../../ui/emptyState.js';
 import { displayBlob } from '../../ui/imagePicker.js';
 import { navigate } from '../../core/router.js';
@@ -65,27 +64,6 @@ export async function render(container, _params) {
     </div>` : ''}
   `;
   container.appendChild(banner);
-
-  // ── 備份提示 Banner ─────────────────────────
-  const lastBackup = await getLastBackupTime();
-  const daysSinceBackup = lastBackup
-    ? Math.floor((Date.now() - new Date(lastBackup).getTime()) / 86400000)
-    : null;
-  const needsBackupReminder = daysSinceBackup === null || daysSinceBackup >= 30;
-  if (needsBackupReminder) {
-    const backupBanner = document.createElement('a');
-    backupBanner.href = '#/backup';
-    backupBanner.className = 'backup-reminder-banner';
-    backupBanner.innerHTML = `
-      <span class="backup-reminder-icon">☁️</span>
-      <div class="backup-reminder-text">
-        <strong>${daysSinceBackup === null ? '尚未備份過' : `${daysSinceBackup} 天未備份`}</strong>
-        <span>點此前往備份，保護毛孩資料</span>
-      </div>
-      <span class="backup-reminder-arrow">›</span>
-    `;
-    container.appendChild(backupBanner);
-  }
 
   // ── 我的毛孩（2 欄格狀）────────────────────
   const petSection = document.createElement('div');
